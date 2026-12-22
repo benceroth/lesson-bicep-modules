@@ -118,7 +118,13 @@ function Compare-Contract($Old, $New) {
         $o = $Old.Parameters[$name]; $n = $New.Parameters[$name]
         if ($o.Type -ne $n.Type) { Add-Change 'major' "parameter type changed: $name ($($o.Type) -> $($n.Type))" }
         if ($o.Required -eq $false -and $n.Required -eq $true) { Add-Change 'major' "parameter became required: $name" }
-        if ($o.Allowed.Count -gt 0) {
+        if ($o.Allowed.Count -eq 0 -and $n.Allowed.Count -gt 0) {
+            Add-Change 'major' "unrestricted input restricted for ${name}: $($n.Allowed -join ', ')"
+        }
+        elseif ($o.Allowed.Count -gt 0 -and $n.Allowed.Count -eq 0) {
+            Add-Change 'minor' "allowed-value restriction removed for ${name}"
+        }
+        elseif ($o.Allowed.Count -gt 0) {
             $removed = @($o.Allowed | Where-Object { $n.Allowed.Count -gt 0 -and $n.Allowed -notcontains $_ })
             $added = @($n.Allowed | Where-Object { $o.Allowed -notcontains $_ })
             if ($removed.Count -gt 0) { Add-Change 'major' "allowed values removed for ${name}: $($removed -join ', ')" }

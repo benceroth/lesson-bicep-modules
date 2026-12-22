@@ -45,6 +45,8 @@ foreach ($c in 'bicepconfig.json', '04-registry/bicepconfig.json') {
 Assert-That '04-registry/consumer pins an exact version' ((Get-Content (Get-RepoPath '04-registry/consumer/main.bicep') -Raw) -match "br/northstar:storage:\d+\.\d+\.\d+'")
 
 Write-Host '== break-it scenarios and committed reports'
+$null = & pwsh -NoProfile -File (Get-RepoPath 'tests/contract-classification.ps1')
+Assert-That 'allowed-value compatibility regressions pass' ($LASTEXITCODE -eq 0)
 $prev = $ErrorActionPreference
 $ErrorActionPreference = 'Continue'
 $null = & pwsh -NoProfile -File (Get-RepoPath 'break-it/run.ps1') 2>&1

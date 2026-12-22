@@ -1,19 +1,37 @@
-# lesson-bicep-modules
+# Extract a storage capability with a small contract
 
-[![validate](https://github.com/benceroth/lesson-bicep-modules/actions/workflows/validate.yml/badge.svg)](https://github.com/benceroth/lesson-bicep-modules/actions/workflows/validate.yml)
+Compare one environment-parameterized flat template with a module version. The resources stay the same; responsibility becomes explicit. Northstar Notes is fictional.
 
-**The question this repo answers:** when you split a Bicep template into modules, what should the
-module let callers decide, and what should it keep to itself?
+Companion material for [Scale Bicep With Modules Without Building a Monolith](https://medium.com/@benceroth/scaling-infrastructure-with-bicep-modules-bb7dc9f9ccf6). Both the flat baseline and completed refactor are already supplied. Compare them and run the offline checks before trying an optional Azure deployment.
 
-**After working through it you can:** extract a module from a flat template and prove nothing
-deployed changed, design a small policy-aware parameter/output contract, tell a good module from a
-"parts bin", and version a breaking change without surprising consumers.
+## Start here: compare the declarations
 
-Companion code for the story *Scale Bicep With Modules Without Building a Monolith* ([read it on Medium](https://medium.com/@benceroth/scaling-infrastructure-with-bicep-modules-bb7dc9f9ccf6)).
-Prerequisite: the first-deployment repo, [`lesson-bicep-first-deployment`](https://github.com/benceroth/lesson-bicep-first-deployment). Next: [`lesson-bicep-private-storage`](https://github.com/benceroth/lesson-bicep-private-storage).
+Requires Azure CLI, Bicep 0.45.15 and PowerShell 7. Install the compiler with `az bicep install --version v0.45.15`. No Azure login is needed. From this repository root:
 
-> Fictional scenario: Northstar Notes needs the same policy-compliant storage in `rg-northstar-dev`,
-> `rg-northstar-test`, and `rg-northstar-prod` (`westeurope`). Only the environment and the SKU vary.
+```powershell
+./tests/what-if-equivalence.ps1
+```
+
+Expect six passed checks. Inspect [the baseline](01-flat-baseline/main.bicep), then [the parent](02-extracted/main.bicep) and [module](02-extracted/modules/storage.bicep).
+
+The top-level caller selects an environment. The parent selects its SKU. The module owns fixed transport policy, naming, tags and 30-day retention, and returns two outputs. Explain what this boundary buys despite adding lines.
+
+**Next:** `./break-it/run.ps1` catches invalid input, an exposed policy setting, an unmigrated caller and silent retention drift. Registry publishing and compatibility tooling are optional deeper exercises.
+
+The offline comparison resolves the expression forms in this sample. It is not a general ARM evaluator or a live what-if. Contract classification covers names, types, required inputs and allowed-value changes; defaults, other schema constraints and resource behavior still need human review.
+
+[Read the article](https://medium.com/@benceroth/scaling-infrastructure-with-bicep-modules-bb7dc9f9ccf6) · [Boundary checklist](docs/boundary-checklist.md)
+
+## See the design
+
+![Three environment callers converge on one storage module. The parent maps dev/test to LRS and prod to ZRS; two inputs cross the module boundary and two stable outputs return.](docs/visuals/module-contract.png)
+
+*The three callers share policy without sharing one deployment. The SKU mapping stays in the parent.*
+
+Editable diagrams: [module contract](docs/visuals/module-contract.svg).
+
+<details>
+<summary>Reference, additional experiments and validation</summary>
 
 ## Run it in a few minutes (no Azure login, no cost)
 
@@ -80,7 +98,7 @@ The before/after of the refactor is [`step-1...step-4`](https://github.com/bence
 ```powershell
 ./tests/compare-before-after.ps1   # writes evidence/refactor-comparison.md
 ./tests/blast-radius.ps1          # writes evidence/blast-radius.md
-```n
+```
 Both are offline and deterministic. The first measures line counts and parameter surface of 01, 02 and 03; its three-copy row is labelled as a projection, not a measurement. The second re-points every caller of v1 at v2 and reports which break.
 
 ## Extend it
@@ -115,8 +133,7 @@ az deployment group create -n northstar-storage-dev-v1 -g rg-northstar-dev -f 02
   placeholder registry (`northstarexample.azurecr.io`).
 - The module hard-codes `westeurope` and the tag values because that is the post's contract; a real
   platform module would likely parameterize more deliberately.
-- The post's "illustrative comparison" (three copied blocks vs. one module) is not measured here.
-  The repo only measures the contrast it contains (see above).
+- The refactor report compares the templates in this repository. It does not establish savings for other teams or deployments.
 - `@description` and user-defined types are recommended in the post but left out of the module so
   the code matches the post; the [contract template](./docs/contract-template.md) shows what to document.
 - Tested with Bicep CLI 0.45.15 (pinned in `.bicep-version`).
@@ -126,3 +143,5 @@ az deployment group create -n northstar-storage-dev-v1 -g rg-northstar-dev -f 02
 [MIT](./LICENSE). See also [SECURITY.md](./SECURITY.md) and [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 <sub>[Bence Roth](https://broth.hu/)</sub>
+
+</details>
