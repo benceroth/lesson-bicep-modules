@@ -16,5 +16,8 @@ Small, focused changes are welcome.
    `./tests/compare-before-after.ps1` and `./tests/blast-radius.ps1`.
 6. No secrets, real subscription IDs, or real registry names in any file.
 
+`02-extracted/main.bicep` and `02-extracted/modules/storage.bicep` match the published story, including the
+storage API version. Change them only together with the story.
+
 Intentional exceptions: `03-anti-pattern-parts-bin` and `break-it/` are deliberately bad and `tests/fixtures`
 contains files that are expected not to compile. Please don't "fix" them.

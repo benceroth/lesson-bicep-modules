@@ -50,9 +50,9 @@ CI (`.github/workflows/validate.yml`) runs the first four commands; `validate-al
 
 ## The tags are the steps
 
-The history is one commit per step of the post. Browse a step at `tree/step-N` or compare two:
+The history builds the refactor one commit per step. The story no longer numbers these steps, but follows the same order. Browse a step at `tree/step-N` or compare two:
 
-| Tag | Post step | What it adds |
+| Tag | Step | What it adds |
 |---|---|---|
 | [`step-1`](https://github.com/benceroth/lesson-bicep-modules/tree/step-1) | 1. Define the boundary | The flat baseline and the [boundary checklist](./docs/boundary-checklist.md) |
 | [`step-2`](https://github.com/benceroth/lesson-bicep-modules/tree/step-2) | 2. Define the contract | The [contract template](./docs/contract-template.md) and the contract-diff tool |
@@ -60,7 +60,7 @@ The history is one commit per step of the post. Browse a step at `tree/step-N` o
 | [`step-4`](https://github.com/benceroth/lesson-bicep-modules/tree/step-4) | 4. Wire the parent | `02-extracted/main.bicep` and the parameter files |
 | [`step-5`](https://github.com/benceroth/lesson-bicep-modules/tree/step-5) | 5. Preview and deploy | The offline equivalence test |
 
-The before/after of the refactor is [`step-1...step-4`](https://github.com/benceroth/lesson-bicep-modules/compare/step-1...step-4). Later commits add the examples, evidence and failure scenarios on `main`.
+The before/after of the refactor is [`step-1...step-4`](https://github.com/benceroth/lesson-bicep-modules/compare/step-1...step-4). The tags are snapshots and predate later fixes on `main`. Later commits add the examples, evidence and failure scenarios on `main`.
 
 ## The folders
 
@@ -115,7 +115,7 @@ Both are offline and deterministic. The first measures line counts and parameter
 | ARM-side validation of bad inputs | `./tests/contract-tests.ps1 -Live -ResourceGroup <scratch-rg>` | `az login` |
 | Publish and consume from a registry | See [`04-registry`](./04-registry/README.md) | An ACR you own |
 
-Manual deploy of one environment, as in the post:
+Manual deploy of one environment, as in the story:
 
 ```bash
 az bicep build --file 02-extracted/main.bicep
@@ -131,12 +131,21 @@ az deployment group create -n northstar-storage-dev-v1 -g rg-northstar-dev -f 02
   Modules are not a substitute for Azure Policy or RBAC.
 - Registry publishing/restoring (`04-registry`) is not exercised in CI. Its alias points at a
   placeholder registry (`northstarexample.azurecr.io`).
-- The module hard-codes `westeurope` and the tag values because that is the post's contract; a real
+- The module hard-codes `westeurope` and the tag values because that is the story's contract; a real
   platform module would likely parameterize more deliberately.
 - The refactor report compares the templates in this repository. It does not establish savings for other teams or deployments.
-- `@description` and user-defined types are recommended in the post but left out of the module so
-  the code matches the post; the [contract template](./docs/contract-template.md) shows what to document.
+- `@description` and user-defined types are worth adding to published modules, but are left out so
+  the module matches the story; the [contract template](./docs/contract-template.md) shows what to document.
+- The storage API version is `2023-05-01`, matching the story. Newer versions exist; the other two Bicep
+  lessons use `2025-06-01`. Upgrade it like any other module change: review `what-if` first.
 - Tested with Bicep CLI 0.45.15 (pinned in `.bicep-version`).
+
+## Where to go next
+
+| Repo | What it covers |
+|---|---|
+| [lesson-bicep-first-deployment](https://github.com/benceroth/lesson-bicep-first-deployment) | Your first Bicep deployment, step by step |
+| [lesson-bicep-private-storage](https://github.com/benceroth/lesson-bicep-private-storage) | Close the public path to Azure Storage |
 
 ## License
 

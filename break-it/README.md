@@ -1,6 +1,6 @@
 # Break it
 
-Four deliberate failures. Each one is a real mistake from the post, shown failing the way it would
+Four deliberate failures. Each one is a common mistake, shown failing the way it would
 for your team. Run them all offline (no Azure login):
 
 ```powershell
