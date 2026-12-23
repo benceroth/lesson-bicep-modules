@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment: registry
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install pinned Bicep
         run: az bicep install --version "$(cat .bicep-version)"
@@ -28,7 +28,7 @@ jobs:
           ./tests/contract-tests.ps1
 
       - name: Sign in to Azure (OIDC, no stored secrets)
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
